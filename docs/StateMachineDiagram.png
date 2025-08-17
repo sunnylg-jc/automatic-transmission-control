@@ -1,0 +1,37 @@
+State Machine Diagram Placeholder
+
+This file represents the State Machine Diagram for the Automatic Transmission Control System.
+
+The diagram should show:
+
+1. All transmission states as nodes:
+   - Park
+   - Reverse  
+   - Neutral
+   - Drive
+   - Low
+   - Fault
+   - Shutdown
+
+2. Valid state transitions as directed edges:
+   - Park ↔ Reverse (via Neutral)
+   - Park ↔ Drive
+   - Park ↔ Low
+   - Drive ↔ Neutral
+   - Low ↔ Neutral
+   - Any state → Fault (fault condition)
+   - Fault → Last Valid State (recovery)
+   - Any state → Shutdown (shutdown command)
+
+3. Drive state substates:
+   - 1st Gear
+   - 2nd Gear  
+   - 3rd Gear
+   - 4th Gear
+   - Overdrive
+
+4. Automatic gear shifting transitions within Drive state based on speed and throttle.
+
+Note: In a real implementation, this would be a visual PNG diagram showing the complete state machine with all transitions and conditions.
+
+
