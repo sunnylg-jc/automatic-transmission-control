@@ -2,12 +2,15 @@
 #define DRIVE_STATE_H
 
 #include "../State.h"
+#include "../Transmission.h"
 #include "DriveSubstates.h"
 #include <memory>
 
 class DriveState : public State {
 private:
     std::unique_ptr<DriveGearState> currentGearState;
+    double currentSpeed;
+    double currentThrottle;
     void shiftGear();
 
 public:

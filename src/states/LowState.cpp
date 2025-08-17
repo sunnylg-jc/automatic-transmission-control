@@ -5,13 +5,19 @@
 LowState::LowState() {
     // Start in first gear (restricted to 1st and 2nd)
     currentGearState = std::make_unique<FirstGear>();
+    currentSpeed = 0.0;
+    currentThrottle = 0.0;
 }
 
 void LowState::handle(Transmission& manager) {
+    // Capture current speed and throttle for gear shifting logic
+    currentSpeed = manager.getSpeed();
+    currentThrottle = manager.getThrottle();
+    
     std::cout << "LOW STATE - Low gear mode for engine braking ⚠" << std::endl;
     std::cout << "Current Gear: " << getCurrentGearName() << " (Restricted to 1st & 2nd)" << std::endl;
-    std::cout << "Speed: " << manager.getSpeed() << " km/h" << std::endl;
-    std::cout << "Throttle: " << manager.getThrottle() << "%" << std::endl;
+    std::cout << "Speed: " << currentSpeed << " km/h" << std::endl;
+    std::cout << "Throttle: " << currentThrottle << "%" << std::endl;
     
     // Handle the current gear state
     if (currentGearState) {
@@ -48,16 +54,20 @@ std::string LowState::getCurrentGearName() const {
 void LowState::shiftGear() {
     if (!currentGearState) return;
     
-    // Placeholder values for speed and throttle
-    double speed = 0.0;
-    double throttle = 0.0;
+    // Use the stored current speed and throttle values
+    double speed = currentSpeed;
+    double throttle = currentThrottle;
+    
+    std::cout << "Low mode gear check - Speed: " << speed << " km/h, Throttle: " << throttle << "%" << std::endl;
     
     // Check if we should shift up (only to 2nd gear)
     if (currentGearState->shouldShiftUp(speed, throttle) && currentGearState->getGearName() == "1st") {
+        std::cout << "Low mode: Shifting up from 1st to 2nd gear" << std::endl;
         setGearState(std::make_unique<SecondGear>());
     }
     // Check if we should shift down (only to 1st gear)
     else if (currentGearState->shouldShiftDown(speed, throttle) && currentGearState->getGearName() == "2nd") {
+        std::cout << "Low mode: Shifting down from 2nd to 1st gear" << std::endl;
         setGearState(std::make_unique<FirstGear>());
     }
 }

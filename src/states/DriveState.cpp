@@ -5,13 +5,19 @@
 DriveState::DriveState() {
     // Start in first gear
     currentGearState = std::make_unique<FirstGear>();
+    currentSpeed = 0.0;
+    currentThrottle = 0.0;
 }
 
 void DriveState::handle(Transmission& manager) {
+    // Capture current speed and throttle for gear shifting logic
+    currentSpeed = manager.getSpeed();
+    currentThrottle = manager.getThrottle();
+    
     std::cout << "DRIVE STATE - Automatic gear shifting" << std::endl;
     std::cout << "Current Gear: " << getCurrentGearName() << std::endl;
-    std::cout << "Speed: " << manager.getSpeed() << " km/h" << std::endl;
-    std::cout << "Throttle: " << manager.getThrottle() << "%" << std::endl;
+    std::cout << "Speed: " << currentSpeed << " km/h" << std::endl;
+    std::cout << "Throttle: " << currentThrottle << "%" << std::endl;
     
     // Handle the current gear state
     if (currentGearState) {
@@ -43,33 +49,41 @@ std::string DriveState::getCurrentGearName() const {
 void DriveState::shiftGear() {
     if (!currentGearState) return;
     
-    // Get current speed and throttle from the transmission
-    // Note: This would need to be passed from the handle method
-    // For now, we'll use placeholder values
-    double speed = 0.0;
-    double throttle = 0.0;
+    // Use the stored current speed and throttle values
+    double speed = currentSpeed;
+    double throttle = currentThrottle;
+    
+    std::cout << "Checking gear shift - Speed: " << speed << " km/h, Throttle: " << throttle << "%" << std::endl;
     
     // Check if we should shift up
     if (currentGearState->shouldShiftUp(speed, throttle)) {
         if (currentGearState->getGearName() == "1st") {
+            std::cout << "Shifting up from 1st to 2nd gear" << std::endl;
             setGearState(std::make_unique<SecondGear>());
         } else if (currentGearState->getGearName() == "2nd") {
+            std::cout << "Shifting up from 2nd to 3rd gear" << std::endl;
             setGearState(std::make_unique<ThirdGear>());
         } else if (currentGearState->getGearName() == "3rd") {
+            std::cout << "Shifting up from 3rd to 4th gear" << std::endl;
             setGearState(std::make_unique<FourthGear>());
         } else if (currentGearState->getGearName() == "4th") {
+            std::cout << "Shifting up from 4th to Overdrive" << std::endl;
             setGearState(std::make_unique<Overdrive>());
         }
     }
     // Check if we should shift down
     else if (currentGearState->shouldShiftDown(speed, throttle)) {
         if (currentGearState->getGearName() == "OD") {
+            std::cout << "Shifting down from Overdrive to 4th gear" << std::endl;
             setGearState(std::make_unique<FourthGear>());
         } else if (currentGearState->getGearName() == "4th") {
+            std::cout << "Shifting down from 4th to 3rd gear" << std::endl;
             setGearState(std::make_unique<ThirdGear>());
         } else if (currentGearState->getGearName() == "3rd") {
+            std::cout << "Shifting down from 3rd to 2nd gear" << std::endl;
             setGearState(std::make_unique<SecondGear>());
         } else if (currentGearState->getGearName() == "2nd") {
+            std::cout << "Shifting down from 2nd to 1st gear" << std::endl;
             setGearState(std::make_unique<FirstGear>());
         }
     }
